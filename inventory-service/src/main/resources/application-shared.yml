@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    username: ${INVENTORY_DB_USERNAME}
+    password: ${INVENTORY_DB_PASSWORD}
+  flyway:
+    url: ${INVENTORY_DB_URL:jdbc:postgresql://127.0.0.1:5432/inventory_db}
+    user: ${INVENTORY_FLYWAY_USERNAME}
+    password: ${INVENTORY_FLYWAY_PASSWORD}
+
+supermarket:
+  inventory-operation-token: ${INVENTORY_OPERATION_TOKEN}

@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    username: ${BILLING_DB_USERNAME}
+    password: ${BILLING_DB_PASSWORD}
+  flyway:
+    url: ${BILLING_DB_URL:jdbc:postgresql://127.0.0.1:5432/billing_db}
+    user: ${BILLING_FLYWAY_USERNAME}
+    password: ${BILLING_FLYWAY_PASSWORD}
+
+supermarket:
+  inventory-operation-token: ${INVENTORY_OPERATION_TOKEN}

@@ -1,0 +1,60 @@
+<main class="page">
+  <div class="page-heading">
+    <h1>Electronics &amp;<br>accessories</h1>
+  </div>
+  <form class="filters" (submit)="$event.preventDefault(); filter(search.value, category.value)">
+    <label>Search catalog<input #search type="search" placeholder="Product name or SKU"></label>
+    <label>Category<input #category list="categories" placeholder="All categories"></label>
+    <datalist id="categories">
+      <option value="Audio"></option><option value="Peripherals"></option><option value="Accessories"></option>
+      <option value="Power"></option><option value="Monitors"></option><option value="Storage"></option>
+    </datalist>
+    <button class="primary" type="submit">Apply filters</button>
+  </form>
+  @let page = results();
+  @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
+  @if (cart.error()) { <p class="notice" role="alert">{{ cart.error() }}</p> }
+  @if (loading()) {
+    <p role="status">Loading catalog…</p>
+  } @else if (page) {
+    <div class="section-line">
+      <h2>Products</h2><span>{{ page.totalElements }} results</span>
+    </div>
+    <div class="product-grid">
+      @for (product of page.content; track product.id) {
+        @let quantity = cart.quantity(product.id);
+        @let available = product.stock?.availableQuantity ?? 0;
+        <article class="product-card">
+          <div class="product-meta"><span>{{ product.category }}</span><span>{{ product.sku }}</span></div>
+          <h3>{{ product.name }}</h3>
+          <strong class="price">{{ price(product.unitPrice) }}</strong>
+          <div class="product-footer">
+            <span class="muted">
+              @if (product.stock === undefined) { Stock unavailable }
+              @else if (!product.isActive || available === 0) { Out of stock }
+              @else { {{ available }} in stock }
+            </span>
+            @if (quantity > 0) {
+              <div class="stepper" [attr.aria-label]="'Quantity of ' + product.name">
+                <button type="button" (click)="change(product.id, quantity - 1)" [disabled]="cart.busy() || cart.pending()" [attr.aria-label]="'Decrease ' + product.name">−</button>
+                <output aria-live="polite">{{ quantity }}</output>
+                <button type="button" (click)="change(product.id, quantity + 1)" [disabled]="cart.busy() || cart.pending() || !product.isActive || quantity >= available" [attr.aria-label]="'Increase ' + product.name">+</button>
+              </div>
+            } @else {
+              <button class="primary" type="button" (click)="change(product.id, 1)" [disabled]="!cart.loaded() || cart.busy() || cart.pending() || !product.isActive || available === 0">Add to Cart</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="muted">No products match these filters.</p>
+      }
+    </div>
+    @if (page.totalPages > 1) {
+      <nav class="pagination" aria-label="Catalog pages">
+        <button type="button" (click)="navigate(page.number - 1)" [disabled]="page.number === 0">Previous</button>
+        <span>Page {{ page.number + 1 }} of {{ page.totalPages }}</span>
+        <button type="button" (click)="navigate(page.number + 1)" [disabled]="page.number + 1 >= page.totalPages">Next</button>
+      </nav>
+    }
+  }
+</main>

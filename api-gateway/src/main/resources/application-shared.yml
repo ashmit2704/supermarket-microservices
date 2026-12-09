@@ -1,0 +1,33 @@
+server:
+  address: ${GATEWAY_BIND_ADDRESS:127.0.0.1}
+  forward-headers-strategy: framework
+  reactive:
+    session:
+      cookie:
+        secure: true
+        same-site: lax
+
+spring:
+  cloud:
+    gateway:
+      default-filters:
+        - RemoveRequestHeader=Cookie
+        - RemoveRequestHeader=Authorization
+        - RemoveRequestHeader=X-XSRF-TOKEN
+  security:
+    oauth2:
+      client:
+        registration:
+          supermarket:
+            provider: supermarket
+            client-id: ${OIDC_CLIENT_ID}
+            client-secret: ${OIDC_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            scope: openid,profile
+        provider:
+          supermarket:
+            issuer-uri: ${OIDC_ISSUER_URI}
+
+supermarket:
+  auth:
+    admin-group: ${OIDC_ADMIN_GROUP}

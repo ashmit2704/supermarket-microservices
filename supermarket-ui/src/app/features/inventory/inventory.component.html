@@ -1,0 +1,74 @@
+<main class="page">
+  <div class="page-heading">
+    <h1>Inventory</h1>
+    <button type="button" class="primary" (click)="edit(null)" [disabled]="busy()">New product</button>
+  </div>
+  @if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
+  @if (status()) { <p class="notice" role="status">{{ status() }}</p> }
+  <div class="admin-layout">
+    <section aria-labelledby="products-title">
+      <div class="section-line"><h2 id="products-title">Products</h2></div>
+      <form class="filters admin-filter" (submit)="$event.preventDefault(); filter(search.value)">
+        <label>Search catalog<input #search type="search" placeholder="Product name or SKU"></label>
+        <button type="submit" [disabled]="loading()">Search</button>
+      </form>
+      @let page = results();
+      @if (loading()) {
+        <p role="status">Loading products…</p>
+      } @else if (page) {
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+              @for (product of page.content; track product.id) {
+                <tr>
+                  <td><strong>{{ product.name }}</strong><br><span class="muted">{{ product.sku }}</span></td>
+                  <td>{{ price(product.unitPrice) }}</td>
+                  <td><button type="button" (click)="edit(product)" [disabled]="busy()" [attr.aria-label]="'Edit ' + product.name">Edit</button></td>
+                </tr>
+              } @empty { <tr><td colspan="3">No products found.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        @if (page.totalPages > 1) {
+          <nav class="pagination" aria-label="Inventory pages">
+            <button type="button" (click)="load(page.number - 1)" [disabled]="page.number === 0">Previous</button>
+            <span>Page {{ page.number + 1 }} of {{ page.totalPages }}</span>
+            <button type="button" (click)="load(page.number + 1)" [disabled]="page.number + 1 >= page.totalPages">Next</button>
+          </nav>
+        }
+      }
+    </section>
+    <section class="editor">
+      @let product = selected();
+      <h2>{{ product ? 'Edit product' : 'New product' }}</h2>
+      <form class="editor-form" (submit)="$event.preventDefault(); saveProduct()">
+        <label>Name<input #nameInput [value]="name()" (input)="name.set(nameInput.value)" required maxlength="160"></label>
+        <label>SKU<input #skuInput [value]="sku()" (input)="sku.set(skuInput.value)" required maxlength="64"></label>
+        <label>Category<input #categoryInput [value]="category()" (input)="category.set(categoryInput.value)" required maxlength="64"></label>
+        <label>Price in INR<input #priceInput inputmode="decimal" [value]="unitPrice()" (input)="unitPrice.set(priceInput.value)" required></label>
+        <div class="cart-actions">
+          <button type="submit" class="primary" [disabled]="busy()">Save product</button>
+          @if (product) { <button type="button" (click)="deleteProduct()" [disabled]="busy()">Delete product</button> }
+        </div>
+      </form>
+      @if (product) {
+        <h2 class="stock-heading">Stock</h2>
+        @if (stockLoaded()) {
+          @if (stock(); as current) {
+            @if (current.sku !== product.sku) { <p class="muted">Saving stock will update its SKU to {{ product.sku }}.</p> }
+          }
+          <form class="editor-form" (submit)="$event.preventDefault(); saveStock(quantity.valueAsNumber)">
+            <label>Available quantity<input #quantity type="number" min="0" max="2147483647" step="1" required [value]="(stock()?.availableQuantity ?? 0).toString()"></label>
+            <div class="cart-actions">
+              <button type="submit" class="primary" [disabled]="busy()">{{ stock() ? 'Save stock' : 'Create stock' }}</button>
+              @if (stock()) { <button type="button" (click)="deleteStock()" [disabled]="busy()">Delete stock</button> }
+            </div>
+          </form>
+        } @else {
+          <button type="button" (click)="edit(product)" [disabled]="busy()">Load stock</button>
+        }
+      }
+    </section>
+  </div>
+</main>

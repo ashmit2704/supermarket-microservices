@@ -1,0 +1,18 @@
+server:
+  address: ${SERVICE_BIND_ADDRESS:127.0.0.1}
+  port: 8082
+
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    url: ${INVENTORY_DB_URL:jdbc:postgresql://127.0.0.1:5432/inventory_db}
+    username: ${INVENTORY_DB_USERNAME:${DB_USERNAME}}
+    password: ${INVENTORY_DB_PASSWORD:${DB_PASSWORD}}
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true

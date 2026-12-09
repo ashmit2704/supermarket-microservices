@@ -1,0 +1,1 @@
+ALTER TABLE cart_items ADD COLUMN version INT NOT NULL DEFAULT 0;

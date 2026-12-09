@@ -1,0 +1,22 @@
+server:
+  address: ${SERVICE_BIND_ADDRESS:127.0.0.1}
+  port: 8083
+
+spring:
+  application:
+    name: cart-billing-service
+  datasource:
+    url: ${BILLING_DB_URL:jdbc:postgresql://127.0.0.1:5432/billing_db}
+    username: ${BILLING_DB_USERNAME:${DB_USERNAME}}
+    password: ${BILLING_DB_PASSWORD:${DB_PASSWORD}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+supermarket:
+  services:
+    product-url: ${PRODUCT_SERVICE_URL:http://127.0.0.1:8081}
+    inventory-url: ${INVENTORY_SERVICE_URL:http://127.0.0.1:8082}

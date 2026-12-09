@@ -1,0 +1,66 @@
+<dialog #dialog class="drawer" aria-labelledby="cart-title" (click)="backdrop($event)">
+  <div class="drawer-content">
+    <header class="section-line">
+      <h2 id="cart-title">Your cart</h2>
+      <button type="button" (click)="close()" aria-label="Close cart">Close</button>
+    </header>
+    @if (cart.error()) { <p class="notice" role="alert">{{ cart.error() }}</p> }
+    @if (cart.receipt(); as receipt) {
+      <section class="receipt" aria-live="polite">
+        <h3>Order confirmed</h3>
+        <p class="muted">Order {{ receipt.orderNumber }}</p>
+        @for (line of receipt.lines; track $index) {
+          <div class="receipt-line"><span>{{ line.quantity }} × {{ line.name }}</span><strong>{{ format(paise(line.lineTotalInr)) }}</strong></div>
+        }
+        <div class="receipt-line"><strong>Order total</strong><strong>{{ format(paise(receipt.totalInr)) }}</strong></div>
+      </section>
+    } @else if (!cart.loaded()) {
+      <p role="status">Loading cart…</p>
+      @if (cart.error()) {
+        <button type="button" (click)="cart.reload()">Reload cart</button>
+      }
+    } @else if (cart.lines().length === 0) {
+      <p class="muted">Your cart is empty.</p>
+    }
+    @if (cart.lines().length > 0) {
+      <ul class="cart-lines">
+        @for (line of cart.lines(); track line.productId) {
+          @let available = line.stock?.availableQuantity ?? 0;
+          <li>
+            <div><strong>{{ line.product?.name ?? 'Unavailable product' }}</strong>
+              @if (line.product; as product) {
+                <p class="muted">{{ format(paise(product.unitPrice)) }} each</p>
+              }
+              @if (!line.product?.isActive || available < line.quantity) {
+                <p class="muted">Quantity exceeds current availability.</p>
+              }
+            </div>
+            <div class="line-buttons">
+              <div class="stepper">
+                <button type="button" (click)="cart.change(line.productId, line.quantity - 1)" [disabled]="cart.busy() || cart.pending()" [attr.aria-label]="'Decrease ' + (line.product?.name ?? 'quantity')">−</button>
+                <output aria-live="polite">{{ line.quantity }}</output>
+                <button type="button" (click)="cart.change(line.productId, line.quantity + 1)" [disabled]="cart.busy() || cart.pending() || !line.product?.isActive || line.quantity >= available" [attr.aria-label]="'Increase ' + (line.product?.name ?? 'quantity')">+</button>
+              </div>
+              @if (line.product?.isActive && available > 0 && available < line.quantity) {
+                <button type="button" (click)="cart.change(line.productId, available)" [disabled]="cart.busy() || cart.pending()">Set to {{ available }}</button>
+              }
+              <button type="button" (click)="cart.change(line.productId, 0)" [disabled]="cart.busy() || cart.pending()">Remove</button>
+            </div>
+          </li>
+        }
+      </ul>
+      <div class="section-line"><strong>Estimated total</strong><strong>{{ format(cart.total()) }}</strong></div>
+    }
+    @if (cart.pending()) {
+      <p class="muted">Retry checkout to confirm the outcome of this purchase.</p>
+    }
+    @if (cart.lines().length > 0 || cart.pending()) {
+      <div class="cart-actions">
+        <button type="button" (click)="cart.clear()" [disabled]="cart.busy() || cart.pending()">Clear cart</button>
+        <button class="primary" type="button" (click)="cart.checkout()" [disabled]="cart.busy() || (!cart.pending() && cart.unavailable())">
+          {{ cart.pending() ? 'Retry checkout' : 'Checkout' }}
+        </button>
+      </div>
+    }
+  </div>
+</dialog>

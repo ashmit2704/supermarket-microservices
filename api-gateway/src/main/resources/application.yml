@@ -1,0 +1,35 @@
+server:
+  address: ${GATEWAY_BIND_ADDRESS:127.0.0.1}
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/api/v1/**]':
+            allowed-origins: "${UI_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}"
+            allowed-methods: [GET, POST, PUT, DELETE, OPTIONS]
+            allowed-headers: [Content-Type, Idempotency-Key]
+      routes:
+        - id: product-service
+          uri: ${PRODUCT_SERVICE_URL}
+          predicates:
+            - Path=/api/v1/products/**
+        - id: stock-collection
+          uri: ${INVENTORY_SERVICE_URL}
+          predicates:
+            - Path=/api/v1/stocks
+            - Method=GET,POST,PUT
+        - id: stock-item
+          uri: ${INVENTORY_SERVICE_URL}
+          predicates:
+            - 'Path=/api/v1/stocks/{productId:[0-9]+}'
+            - Method=GET,DELETE
+        - id: cart-billing-service
+          uri: ${BILLING_SERVICE_URL}
+          predicates:
+            - Path=/api/v1/carts/**

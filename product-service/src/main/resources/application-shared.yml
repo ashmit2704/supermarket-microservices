@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    username: ${PRODUCT_DB_USERNAME}
+    password: ${PRODUCT_DB_PASSWORD}
+  flyway:
+    url: ${PRODUCT_DB_URL:jdbc:postgresql://127.0.0.1:5432/product_db}
+    user: ${PRODUCT_FLYWAY_USERNAME}
+    password: ${PRODUCT_FLYWAY_PASSWORD}

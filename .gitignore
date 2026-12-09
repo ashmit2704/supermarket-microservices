@@ -1,0 +1,35 @@
+# Java and Maven
+target/
+*.class
+*.log
+
+# Angular and Node.js
+node_modules/
+.angular
+cat >> .gitignore << 'EOF'
+# Java and Maven
+target/
+*.class
+*.log
+
+# Angular and Node.js
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# IDE and system files
+.idea/
+.DS_Store
+
+# AI credentials and local configuration
+.codex/
