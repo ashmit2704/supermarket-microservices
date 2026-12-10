@@ -58,6 +58,7 @@ jobs:
           npm ci
           npm test
           npm run build
+          npm run build -- --configuration shared
 
       - name: Install headless Chromium for the browser check
         working-directory: supermarket-ui
@@ -70,18 +71,24 @@ jobs:
           log_dir="$RUNNER_TEMP/supermarket-logs"
           mkdir -p "$log_dir"
           pids=()
-          trap 'if (( ${#pids[@]} )); then kill "${pids[@]}" 2>/dev/null || true; fi' EXIT
+          stop_services() {
+            for pid in "${pids[@]}"; do
+              kill -- "-$pid" 2>/dev/null || true
+            done
+            wait || true
+          }
+          trap stop_services EXIT
           for service in product-service inventory-service cart-billing-service api-gateway; do
-            mvn -B -ntp -pl "$service" org.springframework.boot:spring-boot-maven-plugin:3.3.4:run >"$log_dir/$service.log" 2>&1 &
+            setsid mvn -B -ntp -pl "$service" org.springframework.boot:spring-boot-maven-plugin:3.3.4:run >"$log_dir/$service.log" 2>&1 &
             pids+=("$!")
           done
-          (
-            cd supermarket-ui
-            exec npm start -- --host 127.0.0.1
-          ) >"$log_dir/angular.log" 2>&1 &
+          setsid npm --prefix supermarket-ui start -- --host 127.0.0.1 >"$log_dir/angular.log" 2>&1 &
           pids+=("$!")
 
-          for url in             'http://127.0.0.1:8080/api/v1/products'             'http://127.0.0.1:8080/api/v1/stocks'             'http://127.0.0.1:8080/api/v1/carts/ci-health'             'http://127.0.0.1:4200/'; do
+          for url in 'http://127.0.0.1:8080/api/v1/products' \
+                     'http://127.0.0.1:8080/api/v1/stocks' \
+                     'http://127.0.0.1:8080/api/v1/carts/ci-health' \
+                     'http://127.0.0.1:4200/'; do
             curl -fsS --retry 45 --retry-delay 2 --retry-connrefused --max-time 5 "$url" > /dev/null
           done
 
@@ -91,6 +98,9 @@ jobs:
           test "$legacy_status" = 404
           test "$operation_status" = 404
           node supermarket-ui/tests/checkout.browser.mjs
+
+      - name: Run the shared HTTPS deployment check
+        run: bash infra/verify-shared.sh
 
       - name: Print service logs on failure
         if: failure()

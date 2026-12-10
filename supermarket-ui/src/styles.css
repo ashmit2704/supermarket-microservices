@@ -47,6 +47,7 @@ h3 { letter-spacing: -.025em; }
 .main-header { background: var(--paper); border-bottom: 1px solid var(--line); }
 .header-inner, .page { width: min(1200px, calc(100% - 3rem)); margin-inline: auto; }
 .header-inner { min-height: 4.4rem; display: flex; align-items: center; gap: clamp(.7rem, 4vw, 3.3rem); }
+.shared-header { flex-wrap: wrap; padding-block: .5rem; }
 .wordmark { white-space: nowrap; font-size: clamp(1rem, 3vw, 1.4rem); font-weight: 800; letter-spacing: -.07em; }
 .wordmark span { color: #595959; }
 .main-header nav { display: flex; gap: clamp(.65rem, 3vw, 1.6rem); font-size: .9rem; }

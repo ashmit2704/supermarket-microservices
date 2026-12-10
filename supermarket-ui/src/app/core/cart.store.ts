@@ -4,6 +4,7 @@ import { Api, errorMessage } from './api.service';
 import { clearCheckoutKey, getCheckoutKey } from './checkout-key';
 import { CartItem, Product, Receipt, Stock } from './models';
 import { paise } from './money';
+import { SessionService } from './session.service';
 
 interface CartLine extends CartItem {
   product: Product | null;
@@ -13,8 +14,7 @@ interface CartLine extends CartItem {
 @Injectable({ providedIn: 'root' })
 export class CartStore {
   private readonly api = inject(Api);
-  private readonly customerKey = 'supermarket-customer';
-  private readonly customer = getCheckoutKey(localStorage, this.customerKey, () => crypto.randomUUID());
+  private readonly customer = inject(SessionService).session().customerId;
   private readonly attemptKey = `supermarket-checkout-${this.customer}`;
   private revision = 0;
 
@@ -26,7 +26,7 @@ export class CartStore {
   private readonly connectionError = signal('');
   readonly error = computed(() => this.actionError() || this.connectionError());
   readonly receipt = signal<Receipt | null>(null);
-  readonly pending = signal(localStorage.getItem(this.attemptKey) !== null);
+  readonly pending = signal(this.customer !== null && localStorage.getItem(this.attemptKey) !== null);
   readonly count = computed(() => this.lines().reduce((count, line) => count + line.quantity, 0));
   readonly total = computed(() => this.lines().reduce((sum, line) =>
     sum + (line.product ? paise(line.product.unitPrice) * BigInt(line.quantity) : 0n), 0n));
@@ -42,6 +42,7 @@ export class CartStore {
   }
 
   async reload(): Promise<void> {
+    if (!this.customer) return;
     const revision = ++this.revision;
     this.refreshing.set(true);
     let detailsUnavailable = false;
@@ -77,19 +78,22 @@ export class CartStore {
   }
 
   change(productId: number, target: number): Promise<void> {
+    const customer = this.customer;
+    if (!customer) return Promise.resolve();
     return this.mutate(() => {
-      if (target === 0) return this.api.remove(this.customer, productId);
-      if (this.quantity(productId) === 0) return this.api.add(this.customer, productId);
-      return this.api.update(this.customer, productId, target);
+      if (target === 0) return this.api.remove(customer, productId);
+      if (this.quantity(productId) === 0) return this.api.add(customer, productId);
+      return this.api.update(customer, productId, target);
     });
   }
 
   clear(): Promise<void> {
-    return this.mutate(() => this.api.clear(this.customer));
+    const customer = this.customer;
+    return customer ? this.mutate(() => this.api.clear(customer)) : Promise.resolve();
   }
 
   async checkout(): Promise<void> {
-    if (this.busy()) return;
+    if (!this.customer || this.busy()) return;
     this.busy.set(true);
     this.actionError.set('');
     try {

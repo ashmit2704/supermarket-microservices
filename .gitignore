@@ -33,3 +33,9 @@ coverage/
 
 # AI credentials and local configuration
 .codex/
+
+# Local project notes
+/AGENTS.md
+/PROGRESS.md
+/PROJECT_CONTEXT.md
+/WORKFLOW_GUIDE.md

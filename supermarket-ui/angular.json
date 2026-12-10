@@ -14,11 +14,32 @@
             "index": "src/index.html",
             "tsConfig": "tsconfig.app.json",
             "styles": ["src/styles.css"]
+          },
+          "configurations": {
+            "codespaces": {
+              "fileReplacements": [{
+                "replace": "src/environments/environment.ts",
+                "with": "src/environments/environment.codespaces.ts"
+              }]
+            },
+            "shared": {
+              "fileReplacements": [{
+                "replace": "src/environments/environment.ts",
+                "with": "src/environments/environment.shared.ts"
+              }]
+            }
           }
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "buildTarget": "supermarket-ui:build" }
+          "options": { "buildTarget": "supermarket-ui:build" },
+          "configurations": {
+            "codespaces": {
+              "buildTarget": "supermarket-ui:build:codespaces",
+              "allowedHosts": [".app.github.dev"],
+              "proxyConfig": "proxy.codespaces.json"
+            }
+          }
         }
       }
     }

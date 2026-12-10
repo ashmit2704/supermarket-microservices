@@ -34,8 +34,8 @@ class GatewaySecurity {
     @Bean
     @Profile("shared")
     SecurityWebFilterChain sharedSecurity(ServerHttpSecurity http, SharedIdentity identity) {
-        var csrf = CookieServerCsrfTokenRepository.withHttpOnlyFalse();
-        csrf.setCookieCustomizer(cookie -> cookie.secure(true).sameSite("Lax").path("/"));
+        var csrf = new CookieServerCsrfTokenRepository();
+        csrf.setCookieCustomizer(cookie -> cookie.httpOnly(false).secure(true).sameSite("Lax").path("/"));
         var logout = new RedirectServerLogoutSuccessHandler();
         logout.setLogoutSuccessUrl(URI.create("/"));
 
@@ -54,7 +54,8 @@ class GatewaySecurity {
                     .access((auth, context) -> auth.map(user -> new AuthorizationDecision(identity.isAdmin(user))))
                 .pathMatchers("/api/v1/carts/{customerId}", "/api/v1/carts/{customerId}/**")
                     .access((auth, context) -> auth.map(user -> new AuthorizationDecision(
-                        identity.ownsCart(user, context.getVariables().get("customerId")))))
+                        context.getVariables().get("customerId") instanceof String customerId
+                            && identity.ownsCart(user, customerId))))
                 .anyExchange().denyAll())
             .build();
     }
